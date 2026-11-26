@@ -43,6 +43,11 @@ name = 'Posts'
 pageRef = '/posts'
 weight = 20
 
+[[menus.main]]
+name = 'Wallet'
+pageRef = '/wallet'
+weight = 30
+
 [[menus.footer]]
 identifier = "resumes"
 name = 'Resumes'

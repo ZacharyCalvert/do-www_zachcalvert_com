@@ -3,7 +3,6 @@ date = '2026-11-19T08:06:00-05:00'
 draft = false
 title = 'Azure to AWS Pivot'
 tags = ["architecture", "engineering", "DevSecOps", "AI"]
-weight = 178
 +++
 
 # Azure Failed Me

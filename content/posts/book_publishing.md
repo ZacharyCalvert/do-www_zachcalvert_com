@@ -2,7 +2,6 @@
 date = '2026-10-29T12:00:00-05:00'
 draft = false
 title = 'Book Scheduled For Publishing'
-weight = 189
 tags = ["REST", "architecture", "engineering", "kindle"]
 +++
 

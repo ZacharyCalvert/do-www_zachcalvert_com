@@ -2,7 +2,6 @@
 date = '2026-10-15T00:00:00-05:00'
 draft = false
 title = 'Resignation'
-weight = 200
 +++
 
 ## Departing McKesson

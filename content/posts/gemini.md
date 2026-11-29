@@ -3,7 +3,6 @@ date = '2026-11-16T08:08:00-05:00'
 draft = false
 title = 'Planned Wallet'
 tags = ["architecture", "engineering", "DevSecOps", "AI"]
-weight = 179
 +++
 
 # Pet Project with Gemini

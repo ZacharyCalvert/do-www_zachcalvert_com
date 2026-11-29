@@ -2,7 +2,6 @@
 date = '2026-11-02T12:00:00-05:00'
 draft = false
 title = 'Passing ATS - Cybersecurity Engineer'
-weight = 180
 tags = ["Resume", "ATS", "Engineering", "AI", "Cybersecurity", "Azure"]
 +++
 

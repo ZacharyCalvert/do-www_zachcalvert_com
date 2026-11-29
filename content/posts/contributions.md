@@ -3,7 +3,6 @@ date = '2026-11-05T08:17:00-05:00'
 draft = false
 title = 'Titles and Contributions'
 tags = ["architecture", "engineering", "DevSecOps", "github"]
-weight = 180
 +++
 
 ## McKesson Role History

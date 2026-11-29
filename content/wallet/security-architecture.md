@@ -36,7 +36,7 @@ I outline the approach and tools used below.
 - Password exchange verifies both the bcrypt-hashed password (enforcing complexity rules and a 72-byte UTF-8 ceiling to prevent silent bcrypt truncation) and a valid 6-digit TOTP code.  Integration tests have been designed to explicitly validate that account presence vs account credential failure respond in an identical manner so account enumeration cannot be brute forced.
 
 ## Single-Use 12-Word Account Recovery Keys
-- Instead of insecure email-reset links, registration issues a single-use _12-word recovery phrase_ hashed with Argon2id.  I wanted as little email spam as possible, and I did not want compromised email accounts leading to compromised financial records.  _If you lose your 12-word account recovery key, there is no path to recover your account without your username, MFA token, and password._. This was a conscious design choice to favor data security over account recovery.
+- Instead of insecure email-reset links, registration issues a single-use _12-word recovery phrase_ hashed with Argon2id.  I wanted as little email spam as possible, and I did not want compromised email accounts leading to compromised financial records.  _If you lose your 12-word account recovery key, there is no path to recover your account without your username, MFA token, and password._ This was a conscious design choice to favor data security over account recovery.
 - Account recovery verifies the CAPTCHA and recovery phrase.  The exchange atomically enforces a password change, generates a new TOTP secret (MFA), and generates a new recovery phrase.  The reset records `used_at` and `used_ip` on the consumed key for future audits.
 
 

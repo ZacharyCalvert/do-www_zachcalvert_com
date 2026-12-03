@@ -49,6 +49,25 @@ pageRef = '/wallet'
 weight = 30
 
 [[menus.footer]]
+identifier = "sites"
+name = 'Sites'
+weight = 9
+
+[[menus.footer]]
+parent = "sites"
+identifier = "pw"
+name = 'Planned Wallet'
+url = 'https://www.plannedwallet.com'
+weight = 10
+
+[[menus.footer]]
+parent = "sites"
+identifier = "ea"
+name = 'Events and APIs LLC'
+url = 'https://www.eventsandapis.com'
+weight = 20
+
+[[menus.footer]]
 identifier = "resumes"
 name = 'Resumes'
 weight = 10

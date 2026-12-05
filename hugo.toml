@@ -27,7 +27,7 @@ label = "GitHub"
 username = "zachdoesdevops.bsky.social"
 
 [params]
-mainSections = ["posts"]
+mainSections = ["posts", "hobbies"]
 
 [params.ananke]
 custom_css = ["css/custom.css"]
@@ -42,6 +42,11 @@ weight = 10
 name = 'Posts'
 pageRef = '/posts'
 weight = 20
+
+[[menus.main]]
+name = 'Hobbies'
+pageRef = '/hobbies'
+weight = 25
 
 [[menus.main]]
 name = 'Wallet'

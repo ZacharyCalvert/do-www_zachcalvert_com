@@ -27,7 +27,7 @@ label = "GitHub"
 username = "zachdoesdevops.bsky.social"
 
 [params]
-mainSections = ["posts", "hobbies"]
+mainSections = ["posts"]
 
 [params.ananke]
 custom_css = ["css/custom.css"]

@@ -44,13 +44,13 @@ pageRef = '/posts'
 weight = 20
 
 [[menus.main]]
-name = 'Hobbies'
-pageRef = '/hobbies'
+name = 'Wallet'
+pageRef = '/wallet'
 weight = 25
 
 [[menus.main]]
-name = 'Wallet'
-pageRef = '/wallet'
+name = 'Hobbies'
+pageRef = '/hobbies'
 weight = 30
 
 [[menus.footer]]
@@ -71,50 +71,3 @@ identifier = "ea"
 name = 'Events and APIs LLC'
 url = 'https://www.eventsandapis.com'
 weight = 20
-
-[[menus.footer]]
-identifier = "resumes"
-name = 'Resumes'
-weight = 10
-
-[[menus.footer]]
-parent = "resumes"
-identifier = "ai_strategist"
-name = 'AI Strategist'
-url = '/zach_calvert_ai_strategist.pdf'
-weight = 10
-
-[[menus.footer]]
-parent = "resumes"
-identifier = "cloud_architect"
-name = 'Cloud Architect'
-url = '/zach_calvert_cloud_architect.pdf'
-weight = 20
-
-[[menus.footer]]
-parent = "resumes"
-identifier = "devsecops"
-name = 'DevSecOps'
-url = '/zach_calvert_devsecops.pdf'
-weight = 30
-
-[[menus.footer]]
-parent = "resumes"
-identifier = "security_analyst"
-name = 'Security Analyst'
-url = '/zach_calvert_security_analyst.pdf'
-weight = 40
-
-[[menus.footer]]
-parent = "resumes"
-identifier = "solutions_architect"
-name = 'Solutions Architect'
-url = '/zach_calvert_solutions_architect.pdf'
-weight = 50
-
-[[menus.footer]]
-parent = "resumes"
-identifier = "staff_engineer"
-name = 'Staff Engineer'
-url = '/zach_calvert_staff_engineer.pdf'
-weight = 60

@@ -28,6 +28,7 @@ username = "zachdoesdevops.bsky.social"
 
 [params]
 mainSections = ["posts"]
+googleMapsApiKey = "AIzaSyC3D02MdnQYuid0oMETgnqnxEHVaMvWJUc"
 
 [params.ananke]
 custom_css = ["css/custom.css"]
@@ -37,6 +38,11 @@ custom_css = ["css/custom.css"]
 name = 'Home'
 pageRef = '/'
 weight = 10
+
+[[menus.main]]
+name = 'Commute'
+pageRef = '/commute'
+weight = 15
 
 [[menus.main]]
 name = 'Posts'

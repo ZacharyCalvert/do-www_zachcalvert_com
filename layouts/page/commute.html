@@ -1,0 +1,327 @@
+{{ define "main" }}
+  <article class="pa3 pa4-ns pv5 nested-copy-line-height w-100 center mw8">
+    <header class="mt2 mb3">
+      <h1 class="f1 mt0 mb2">{{ .Title }}</h1>
+      <div class="nested-copy-line-height lh-copy f4 nested-links {{ $.Param "text_color" | compare.Default "mid-gray" }}">
+        {{ .Content }}
+      </div>
+    </header>
+
+    {{ $apiKey := site.Params.googleMapsApiKey }}
+    {{ if not $apiKey }}
+      <div class="pa3 mb3 bg-washed-yellow ba b--gold br2 f6">
+        <strong>Google Maps API key not configured.</strong>
+        Set <code>googleMapsApiKey</code> under <code>[params]</code> in <code>hugo.toml</code> to enable the map and address search.
+      </div>
+    {{ else }}
+      <style>
+        #commute-autocomplete-container gmp-place-autocomplete {
+          color-scheme: light;
+          width: 100%;
+          background-color: #ffffff;
+          color: #111111;
+          border: 1px solid rgba(0, 0, 0, 0.2);
+          border-radius: 0.25rem;
+          --gmp-mat-color-surface: #ffffff;
+          --gmp-mat-color-on-surface: #111111;
+          --gmp-mat-color-on-surface-variant: #555555;
+          --gmp-mat-color-outline-decorative: rgba(0, 0, 0, 0.2);
+        }
+        #commute-search-btn:hover {
+          background-color: #f4f4f4;
+        }
+      </style>
+      <div class="mb3">
+        <div class="flex flex-wrap items-center" style="gap: 8px;">
+          <div id="commute-autocomplete-container" class="flex-auto" style="min-width: 260px;">
+            <input
+              id="commute-address-input"
+              type="text"
+              placeholder="Enter a street address..."
+              class="pa2 ba b--black-20 br2 w-100 bg-white black"
+              autocomplete="off"
+            />
+          </div>
+          <button
+            id="commute-search-btn"
+            type="button"
+            class="pa2 ph3 bg-white black ba b--black-20 br2 pointer"
+          >
+            Check Address
+          </button>
+        </div>
+        <div id="commute-status" class="f6 mt2 gray" aria-live="polite">
+          Select an address from the dropdown or click Check Address to drop a pin.
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center f7 mb3" style="gap: 16px;">
+        <span><span style="display:inline-block;width:12px;height:12px;background:rgba(0,168,89,0.35);border:2px solid #007A40;vertical-align:middle;margin-right:4px;"></span>Daily Commute (Green)</span>
+        <span><span style="display:inline-block;width:12px;height:12px;background:rgba(255,215,0,0.35);border:2px solid #D4A017;vertical-align:middle;margin-right:4px;"></span>Hybrid Commute (2 days/week)</span>
+        <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#dc2626;vertical-align:middle;margin-right:4px;"></span>Irregular/As Required</span>
+      </div>
+
+      <div id="commute-map" style="width: 100%; height: 600px; border-radius: 8px; border: 1px solid #ddd;"></div>
+
+      <script>
+        (function () {
+          // Center around Hurst, TX
+          var HURST_CENTER = { lat: 32.8556, lng: -97.1803 };
+
+          // Estimated 20-minute drive-time polygon (<= 80 vertices)
+          // Tuesday 7:30 AM CT rush-hour
+          var POLY_20_MIN = [
+            { lat: 32.912, lng: -97.194 }, // N: North Richland Hills N / Colleyville W
+            { lat: 32.908, lng: -97.160 }, // NNE: Colleyville
+            { lat: 32.898, lng: -97.125 }, // NE: Colleyville / Bedford N
+            { lat: 32.885, lng: -97.092 }, // NE: Euless N / Grapevine S
+            { lat: 32.868, lng: -97.060 }, // ENE: DFW South / Euless E
+            { lat: 32.845, lng: -97.035 }, // E: Irving W (SH-183)
+            { lat: 32.818, lng: -97.022 }, // E: Irving W / Bear Creek
+            { lat: 32.790, lng: -97.025 }, // E: Grand Prairie NW (SH-360)
+            { lat: 32.762, lng: -97.042 }, // ESE: Arlington N / Six Flags (I-30)
+            { lat: 32.738, lng: -97.070 }, // SE: Arlington Central E
+            { lat: 32.718, lng: -97.105 }, // SE: Arlington Central
+            { lat: 32.705, lng: -97.148 }, // SSE: Arlington W / Pantego
+            { lat: 32.700, lng: -97.194 }, // S: Handley / I-820 S
+            { lat: 32.705, lng: -97.238 }, // SSW: Meadowbrook / East FW
+            { lat: 32.718, lng: -97.280 }, // SW: East Fort Worth (I-30)
+            { lat: 32.742, lng: -97.312 }, // WSW: Downtown FW E / Riverside
+            { lat: 32.772, lng: -97.330 }, // W: Downtown FW / Haltom City S
+            { lat: 32.805, lng: -97.335 }, // W: Haltom City
+            { lat: 32.838, lng: -97.325 }, // WNW: Haltom City N / Fossil Creek S
+            { lat: 32.868, lng: -97.305 }, // NW: Fossil Creek / Watauga W
+            { lat: 32.892, lng: -97.272 }, // NW: Watauga
+            { lat: 32.908, lng: -97.235 }  // NNW: North Richland Hills NW
+          ];
+
+          // Estimated 40-minute drive-time polygon (<= 80 vertices)
+          // Tuesday 7:30 AM CT rush-hour
+          var POLY_40_MIN = [
+            { lat: 33.040, lng: -97.195 }, // N: Flower Mound W / Roanoke N
+            { lat: 33.035, lng: -97.125 }, // NNE: Flower Mound
+            { lat: 33.022, lng: -97.055 }, // NNE: Lewisville S / Grapevine N
+            { lat: 33.005, lng: -96.985 }, // NE: Coppell / Lewisville SE
+            { lat: 32.978, lng: -96.925 }, // NE: Carrollton W (I-35E)
+            { lat: 32.942, lng: -96.885 }, // ENE: Farmers Branch W / Las Colinas N
+            { lat: 32.900, lng: -96.865 }, // E: Las Colinas / Irving E
+            { lat: 32.855, lng: -96.860 }, // E: Irving E / Love Field W (SH-183)
+            { lat: 32.808, lng: -96.865 }, // E: West Dallas / Loop 12 (I-30)
+            { lat: 32.760, lng: -96.885 }, // ESE: Grand Prairie E / Cockrell Hill
+            { lat: 32.715, lng: -96.915 }, // SE: Duncanville W / Mountain Creek
+            { lat: 32.675, lng: -96.955 }, // SE: Grand Prairie S
+            { lat: 32.640, lng: -97.005 }, // SSE: Arlington SE / Joe Pool W
+            { lat: 32.612, lng: -97.065 }, // SSE: Mansfield N
+            { lat: 32.595, lng: -97.130 }, // S: Mansfield NW / Kennedale S
+            { lat: 32.590, lng: -97.195 }, // S: Kennedale / Forest Hill S
+            { lat: 32.598, lng: -97.265 }, // SSW: Everman / Burleson N
+            { lat: 32.618, lng: -97.330 }, // SW: Crowley N / South FW
+            { lat: 32.648, lng: -97.390 }, // SW: Benbrook E / Wedgwood
+            { lat: 32.688, lng: -97.438 }, // WSW: Benbrook / Ridglea
+            { lat: 32.738, lng: -97.470 }, // W: White Settlement (I-30 / I-820)
+            { lat: 32.790, lng: -97.480 }, // W: Lake Worth W
+            { lat: 32.845, lng: -97.472 }, // WNW: Lake Worth N / Eagle Mountain S
+            { lat: 32.898, lng: -97.448 }, // NW: Azle E / Saginaw W
+            { lat: 32.948, lng: -97.408 }, // NW: Saginaw N / Eagle Mountain E
+            { lat: 32.990, lng: -97.350 }, // NNW: Haslet (I-35W)
+            { lat: 33.020, lng: -97.275 }  // NNW: Roanoke (SH-114 / US-377)
+          ];
+
+          function makePinIcon(fillHex) {
+            var svg =
+              '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="42" viewBox="0 0 32 42">' +
+              '<path d="M16 1C7.7 1 1 7.7 1 16c0 10.6 15 25 15 25s15-14.4 15-25C31 7.7 24.3 1 16 1z" ' +
+              'fill="' + fillHex + '" stroke="#111827" stroke-width="2"/>' +
+              '<circle cx="16" cy="16" r="5.5" fill="#ffffff"/>' +
+              '</svg>';
+            return {
+              url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg),
+              scaledSize: new google.maps.Size(32, 42),
+              anchor: new google.maps.Point(16, 42)
+            };
+          }
+
+          var map, poly20, poly40, searchMarker, geocoder, infoWindow;
+
+          function escapeHtml(str) {
+            return String(str)
+              .replace(/&/g, "&amp;")
+              .replace(/</g, "&lt;")
+              .replace(/>/g, "&gt;")
+              .replace(/"/g, "&quot;")
+              .replace(/'/g, "&#39;");
+          }
+
+          function setStatus(html) {
+            var el = document.getElementById("commute-status");
+            if (el) el.innerHTML = html;
+          }
+
+          function placeResultPin(latLng, label) {
+            var safeLabel = escapeHtml(label);
+            var in20 = google.maps.geometry.poly.containsLocation(latLng, poly20);
+            var in40 = google.maps.geometry.poly.containsLocation(latLng, poly40);
+
+            var colorHex, zoneText;
+            if (in20) {
+              colorHex = "#16a34a";
+              zoneText = "Within daily commute range";
+            } else if (in40) {
+              colorHex = "#eab308";
+              zoneText = "Within hybrid (2 days/week) commute range";
+            } else {
+              colorHex = "#dc2626";
+              zoneText = "Outside regular commute range";
+            }
+
+            if (searchMarker) {
+              searchMarker.setMap(null);
+            }
+
+            searchMarker = new google.maps.Marker({
+              map: map,
+              position: latLng,
+              title: label,
+              icon: makePinIcon(colorHex)
+            });
+
+            infoWindow.setContent(
+              '<div style="font-size:13px;line-height:1.4;">' +
+              '<strong>' + safeLabel + '</strong><br/>' +
+              '<span>' + zoneText + '</span>' +
+              '</div>'
+            );
+            infoWindow.open(map, searchMarker);
+
+            searchMarker.addListener("click", function () {
+              infoWindow.open(map, searchMarker);
+            });
+
+            if (!map.getBounds() || !map.getBounds().contains(latLng)) {
+              map.panTo(latLng);
+            }
+
+            setStatus("<strong>" + safeLabel + "</strong> &mdash; " + zoneText);
+          }
+
+          function geocodeAddress(query) {
+            if (!query || !query.trim()) return;
+            geocoder.geocode({ address: query.trim() }, function (results, status) {
+              if (status === "OK" && results && results[0]) {
+                var loc = results[0].geometry.location;
+                placeResultPin(loc, results[0].formatted_address);
+              } else {
+                setStatus("Could not find that address (" + status + "). Try including city and state.");
+              }
+            });
+          }
+
+          window.initCommuteMap = async function () {
+            map = new google.maps.Map(document.getElementById("commute-map"), {
+              center: HURST_CENTER,
+              zoom: 9.7,
+              isFractionalZoomEnabled: true,
+              zoomControl: true,
+              mapTypeControl: true,
+              streetViewControl: false
+            });
+
+            geocoder = new google.maps.Geocoder();
+            infoWindow = new google.maps.InfoWindow();
+
+            // 40-minute polygon (Yellow, 30% opacity)
+            poly40 = new google.maps.Polygon({
+              paths: POLY_40_MIN,
+              strokeColor: "#D4A017",
+              strokeOpacity: 0.85,
+              strokeWeight: 2,
+              fillColor: "#FFD700",
+              fillOpacity: 0.30,
+              zIndex: 1,
+              clickable: false,
+              map: map
+            });
+
+            // 20-minute polygon (Green, 30% opacity, rendered on top)
+            poly20 = new google.maps.Polygon({
+              paths: POLY_20_MIN,
+              strokeColor: "#007A40",
+              strokeOpacity: 0.90,
+              strokeWeight: 2,
+              fillColor: "#00A859",
+              fillOpacity: 0.30,
+              zIndex: 2,
+              clickable: false,
+              map: map
+            });
+
+            var container = document.getElementById("commute-autocomplete-container");
+            var fallbackInput = document.getElementById("commute-address-input");
+            var btn = document.getElementById("commute-search-btn");
+            var lastQuery = "";
+
+            try {
+              var placesLib = await google.maps.importLibrary("places");
+              if (placesLib && placesLib.PlaceAutocompleteElement) {
+                var pac = new placesLib.PlaceAutocompleteElement({
+                  includedRegionCodes: ["us"],
+                  locationBias: HURST_CENTER
+                });
+                pac.style.width = "100%";
+                pac.placeholder = "Enter a street address...";
+                container.innerHTML = "";
+                container.appendChild(pac);
+
+                pac.addEventListener("input", function () {
+                  lastQuery = pac.value || "";
+                });
+
+                pac.addEventListener("gmp-select", async function (event) {
+                  try {
+                    var prediction = event.placePrediction;
+                    if (!prediction) return;
+                    var place = prediction.toPlace();
+                    await place.fetchFields({
+                      fields: ["displayName", "formattedAddress", "location"]
+                    });
+                    if (place.location) {
+                      placeResultPin(
+                        place.location,
+                        place.formattedAddress || place.displayName || lastQuery
+                      );
+                    }
+                  } catch (err) {
+                    if (lastQuery) geocodeAddress(lastQuery);
+                  }
+                });
+
+                btn.addEventListener("click", function () {
+                  geocodeAddress(pac.value || lastQuery);
+                });
+                return;
+              }
+            } catch (e) {
+              // Fall back to Geocoder input if PlaceAutocompleteElement is unavailable
+            }
+
+            fallbackInput.addEventListener("keydown", function (e) {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                geocodeAddress(fallbackInput.value);
+              }
+            });
+
+            btn.addEventListener("click", function () {
+              geocodeAddress(fallbackInput.value);
+            });
+          };
+        })();
+      </script>
+      <script
+        async
+        defer
+        src="https://maps.googleapis.com/maps/api/js?key={{ $apiKey }}&v=weekly&libraries=places,geometry&callback=initCommuteMap"
+      ></script>
+    {{ end }}
+  </article>
+{{ end }}

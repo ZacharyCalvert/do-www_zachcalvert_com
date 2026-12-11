@@ -1,0 +1,77 @@
+name: Build & Validate ZachCalvert Site
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-serve:
+    name: Build & Verify Hugo Service
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository and theme submodules
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          submodules: recursive
+
+      - name: Set up Hugo (Extended)
+        uses: peaceiris/actions-hugo@75d2e84710de30f6ff7268e08f310b60ef14033f # v3.0.0
+        with:
+          hugo-version: '0.168.0'
+          extended: true
+
+      - name: Build site and fail on warnings
+        run: |
+          if ! hugo build --minify --panicOnWarning; then
+            echo "::error::Hugo build failed or emitted warnings."
+            exit 1
+          fi
+          echo "::notice::Hugo build completed cleanly with zero warnings."
+
+      - name: Verify key generated pages exist
+        run: |
+          for page in public/index.html public/posts/index.html public/commute/index.html public/404.html; do
+            if [ ! -f "$page" ]; then
+              echo "::error::Expected generated page missing: $page"
+              exit 1
+            fi
+          done
+          echo "::notice::Verified all key generated pages exist in public/."
+
+      - name: Start Hugo server and validate HTTP responses
+        run: |
+          hugo server --port 1313 --bind 127.0.0.1 --disableLiveReload > hugo-server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:1313/ | grep -q "Zach Calvert"; then
+              echo "Hugo server is up and serving home page"
+              break
+            fi
+            if [ "$i" -eq 30 ]; then
+              echo "::error::Hugo server failed to become ready within timeout."
+              cat hugo-server.log
+              exit 1
+            fi
+            sleep 1
+          done
+
+          for route in "/" "/posts/" "/commute/"; do
+            if ! curl -sf "http://127.0.0.1:1313${route}" >/dev/null; then
+              echo "::error::Hugo server route check failed for ${route}"
+              cat hugo-server.log
+              exit 1
+            fi
+          done
+
+          echo "::notice::All Hugo build and server route checks passed (/, /posts/, /commute/)."

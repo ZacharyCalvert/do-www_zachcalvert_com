@@ -1,5 +1,5 @@
 +++
-date = '2026-12-18T09:30:00-06:00'
+date = '2026-12-18T09:15:00-06:00'
 draft = false
 title = 'Why "It Depends" Is the Only Honest Answer About a Dallas Commute'
 tags = ["career", "dfw", "productivity", "engineering"]

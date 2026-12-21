@@ -14,6 +14,3 @@ I pointed him to the article and he asked how I caught it (I knew ATS was deploy
 - [Reddit NetSec](https://www.reddit.com/r/netsec/)
 - [Reddit CyberSecurity](https://www.reddit.com/r/cybersecurity/)
 - [Reddit SysAdmin](https://www.reddit.com/r/sysadmin/)
-
-and occasionally check-in on 
-- [ycombinator](https://news.ycombinator.com/)
